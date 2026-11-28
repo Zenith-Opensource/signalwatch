@@ -1,14 +1,34 @@
 """Local classroom server. Run from the folder containing workflows.py."""
 from html import escape
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from string import Template
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 import csv
 from io import StringIO
 from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
+
+BADGE_CLASSES = {
+    'healthy': 'badge-healthy',
+    'Clear': 'badge-healthy',
+    'Incident recovered': 'badge-healthy',
+    'slow': 'badge-slow',
+    '1st failure (watching)': 'badge-slow',
+    'error': 'badge-error',
+    'Open': 'badge-error',
+    'Incident opened': 'badge-error',
+    'Incident ongoing': 'badge-error',
+    'timeout': 'badge-timeout',
+}
+
+def render_cell(value):
+    text = str(value)
+    badge = BADGE_CLASSES.get(text)
+    if badge:
+        return f'<td><span class="badge {badge}">{escape(text)}</span></td>'
+    return f'<td>{escape(text)}</td>'
 
 def render(values):
     inputs = []
@@ -28,45 +48,68 @@ def render(values):
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
-                result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
+                result += '<tr>'+''.join(render_cell(v) for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
-    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
+    return Template((ROOT/'index.html').read_text(encoding='utf-8')).substitute(title=escape(TITLE),prompt=escape(PROMPT),fields=''.join(inputs),result=result)
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 10
+
     def respond(self, data, content_type):
         self.send_response(200)
         self.send_header('Content-Type',content_type)
         self.send_header('Content-Length',str(len(data)))
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'")
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Cache-Control','no-store')
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path=='/style.css':
-            self.respond((ROOT/'style.css').read_bytes(),'text/css')
-        elif self.path=='/':
-            self.respond(render({}).encode(),'text/html; charset=utf-8')
+        path = urlsplit(self.path).path
+        if path=='/style.css':
+            self.respond((ROOT/'style.css').read_bytes(),'text/css; charset=utf-8')
+        elif path=='/':
+            self.respond(render({}).encode('utf-8'),'text/html; charset=utf-8')
         else:
             self.send_error(404)
 
     def do_POST(self):
-        if self.path!='/':
+        if urlsplit(self.path).path!='/':
             return self.send_error(404)
+        origin = self.headers.get('Origin')
+        if origin is not None:
+            parsed_origin = urlsplit(origin)
+            host = self.headers.get('Host', '')
+            if parsed_origin.scheme not in ('http', 'https') or not host or parsed_origin.netloc != host:
+                return self.send_error(403)
+        if 'Content-Length' not in self.headers:
+            return self.send_error(411)
         try:
-            size=int(self.headers.get('Content-Length','0'))
-            if not 0 <= size <= 64000:
+            size=int(self.headers['Content-Length'])
+            if size < 0:
+                return self.send_error(400)
+            if size > 64000:
                 return self.send_error(413)
-            values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
+            values=parse_qs(self.rfile.read(size).decode('utf-8'),keep_blank_values=True)
         except (ValueError,UnicodeError):
             return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
+        submitted={key:values[key][0] if key in values and values[key] else '' for key,_,_,_ in FIELDS}
+        self.respond(render(submitted).encode('utf-8'),'text/html; charset=utf-8')
+
+def create_server(port=8765):
+    server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    server.daemon_threads = True
+    return server
 
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    server=HTTPServer(('127.0.0.1',port),Handler)
+    server=create_server(port)
     print(f'{TITLE} is running at http://127.0.0.1:{port}. Press Ctrl+C to stop.',flush=True)
     server.serve_forever()

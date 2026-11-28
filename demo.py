@@ -4,7 +4,7 @@ from pathlib import Path
 import workflows
 
 reports = Counter()
-with Path(__file__).with_name("data.jsonl").open() as source:
+with Path(__file__).with_name("data.jsonl").open(encoding="utf-8") as source:
     for line in source:
         row = json.loads(line)
         result = getattr(workflows, row["operation"])(*row["inputs"])
