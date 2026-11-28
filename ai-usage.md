@@ -1,5 +1,3 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
-
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+Codex assisted with inspecting the tests and tracing the application. The implementation accepted the contract-derived condition ordering, latest-three filtering, incident state machine, and health-breakdown presentation after manual review. Verification used the full Python test suite, the demo replay, and rendered-response checks; no private data or secrets were provided.
