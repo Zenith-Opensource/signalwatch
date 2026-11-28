@@ -1,10 +1,10 @@
 # Optimizations
 
 ## Implemented
-Describe any improvement to speed, memory use, reliability, clarity, or usability. Include a before-and-after measurement if you have one; do not invent measurements.
+Peak calculation now examines at most three values after slicing, rather than scanning the full history. Incident actions, total, and current state are produced in one pass, which keeps the summary and timeline consistent. The health breakdown is a compact `Counter` over the already-classified results. No performance benchmark was collected.
 
 ## Considered but not implemented
-Describe other options and why you did not implement them within the evaluation scope.
+Persisting incidents with timestamps was not added because the input has ordered checks but no timestamps or storage requirement.
 
 ## Future improvements
-List the next improvements you would make with more time, data, or production infrastructure.
+Add timestamps, alert acknowledgements, endpoint filters, and a trend chart once real monitoring data is available.
