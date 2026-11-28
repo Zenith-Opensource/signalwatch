@@ -1,4 +1,4 @@
-from workflows import health, peak, incidents
+from workflows import health, peak, incidents, detect_anomaly
 from inputs import parse
 
 TITLE = 'SignalWatch'
@@ -129,4 +129,33 @@ def evaluate(data):
         [[current_state, handover_message]]
     )
 
-    return [summary, timeline, activity, handover]
+        # Smart Anomaly Detection
+    anomaly_result = detect_anomaly([ms for _, ms in checks])
+
+    if anomaly_result is None:
+        anomaly_status = 'INSUFFICIENT DATA'
+        anomaly_message = 'Not enough valid readings to detect anomalies.'
+
+    elif anomaly_result['anomaly']:
+        anomaly_status = 'ANOMALY DETECTED'
+        anomaly_message = (
+            f"Unusual latency detected! Baseline: "
+            f"{anomaly_result['baseline']} ms; "
+            f"Latest: {anomaly_result['latest']} ms."
+        )
+
+    else:
+        anomaly_status = 'NORMAL'
+        anomaly_message = (
+            f"No unusual latency detected. Baseline: "
+            f"{anomaly_result['baseline']} ms; "
+            f"Latest: {anomaly_result['latest']} ms."
+        )
+
+    anomaly = (
+        'Smart Anomaly Detection',
+        ['Status', 'Details'],
+        [[anomaly_status, anomaly_message]]
+    )
+
+    return [summary, timeline, activity, handover, anomaly]

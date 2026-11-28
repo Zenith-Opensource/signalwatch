@@ -32,3 +32,36 @@ def incidents(checks):
             incident_open = False
 
     return incident_count
+
+
+def detect_anomaly(samples):
+    valid_samples = [x for x in samples if x >= 0]
+
+    if len(valid_samples) < 4:
+        return None
+
+    baseline_samples = valid_samples[:-1]
+    latest = valid_samples[-1]
+
+    sorted_samples = sorted(baseline_samples)
+    middle = len(sorted_samples) // 2
+
+    if len(sorted_samples) % 2 == 0:
+        baseline = (
+            sorted_samples[middle - 1] + sorted_samples[middle]
+        ) / 2
+    else:
+        baseline = sorted_samples[middle]
+
+    if latest > baseline * 3 and latest > baseline:
+        return {
+            "anomaly": True,
+            "baseline": baseline,
+            "latest": latest
+        }
+
+    return {
+        "anomaly": False,
+        "baseline": baseline,
+        "latest": latest
+    }
