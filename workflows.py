@@ -10,7 +10,12 @@ def health(status, latency):
         return "error"
 
 def peak(samples):
-    return max(samples, default=None)
+    recent = samples[-3:]
+    valid_samples =[]
+    for value in recent:
+        if value >= 0:
+            valid_samples.append(value)
+    return max(valid_samples, default=None)
 
 def incidents(checks):
     return checks.count(False)

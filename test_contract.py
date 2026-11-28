@@ -128,6 +128,12 @@ class ContractTests(unittest.TestCase):
     def test_peak_19(self):
         self.assertEqual(workflows.peak(*[[-1, -1, -1]]), None)
 
+    def test_peak_20(self):
+        self.assertEqual(workflows.peak(*[[-1, -1, -1, 0]]), 0)
+
+    def test_peak_21(self):
+        self.assertEqual(workflows.peak(*[[999, 3, 599, 357]]), 599)
+
     def test_incidents_00(self):
         self.assertEqual(workflows.incidents(*[[True]]), 0)
 
