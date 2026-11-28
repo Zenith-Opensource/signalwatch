@@ -62,6 +62,12 @@ class ContractTests(unittest.TestCase):
     def test_health_19(self):
         self.assertEqual(workflows.health(*[503, 100]), 'error')
 
+    def test_health_20(self):
+        self.assertEqual(workflows.health(*[299, 500]), 'healthy')
+
+    def test_health_21(self):
+        self.assertEqual(workflows.health(*[300, 500]), 'error')
+
     def test_peak_00(self):
         self.assertEqual(workflows.peak(*[[999, 0, -1, 2]]), 2)
 

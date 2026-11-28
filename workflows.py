@@ -1,5 +1,13 @@
 def health(status, latency):
-    return "healthy" if status == 200 else "error"
+    if status is None:
+        return "timeout"
+    elif 200 <= status <= 299:
+        if latency <= 500:
+            return "healthy"
+        else:
+            return "slow"
+    else:
+        return "error"
 
 def peak(samples):
     return max(samples, default=None)
