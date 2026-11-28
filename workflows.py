@@ -34,4 +34,13 @@ def incidents(checks):
         prev = samples[i]    
     if count > 0:
         total += 1
-    return total    
+    return total   
+        
+def success_rate(checks):
+    if len(checks) == 0:
+        return None
+    ok = 0
+    for status, latency in checks:
+        if status is not None and 200 <= status < 300:
+            ok += 1
+    return round(ok * 100 / len(checks))
