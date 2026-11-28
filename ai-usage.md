@@ -1,5 +1,6 @@
-# AI Tool Use
+# AI Usage Disclosure
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+- **Tool Used**: Chat-GPT
+- **How It Was Used**: Used to interpret the problem contracts in `ISSUES.md`, verify boundary conditions for `health`, `peak`, and `incidents`, structure the Shift Handover feature in `product.py`, and draft regression tests in `test_regression.py`.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+- **What Was Accepted & How It Was Verified**: Reviewed every line of code against the specification and verified all changes locally by running `python3 -m unittest discover -v` (305/305 passing), `python3 demo.py` (6,000 records processed), and testing normal and edge-case inputs in the browser UI at `http://127.0.0.1:8765`.

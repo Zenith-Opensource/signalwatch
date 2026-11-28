@@ -1,13 +1,13 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## 1. Window Order in `peak(samples)`
+- **Obstacle**: Filtering out negative latencies before slicing the last three items causes stale pre-outage values (e.g., `800` in `[800, -1, -2, -3]`) to leak into the recent peak instead of returning `None`.
+- **Resolution**: Sliced `samples[-3:]` first to isolate the chronological 3-check window, then filtered `ms >= 0` within that window.
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+## 2. Preserving `0 ms` as a Valid Latency
+- **Obstacle**: Using truthiness checks (such as `valid or None` or `ms > 0`) treats `0 ms` as invalid or empty.
+- **Resolution**: Used explicit `ms >= 0` filtering and `max(valid, default=None)` so `0` is returned accurately.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+## 3. Distinguishing Slow Successes from Outages in Timeline Actions
+- **Obstacle**: A `200` response taking `510 ms` is classified as `"slow"`, which still counts as a successful recovery that must close an active incident without triggering a new failure streak.
+- **Resolution**: Treated both `"healthy"` and `"slow"` as passing checks in `analyze_timeline()` so slow recoveries cleanly close active incidents.
