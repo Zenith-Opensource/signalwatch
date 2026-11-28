@@ -193,3 +193,9 @@ class ContractTests(unittest.TestCase):
 
     def test_incidents_19(self):
         self.assertEqual(workflows.incidents(*[[True, False, False, False, False, True, False, False, False]]), 2)
+
+    def test_incidents_20(self):
+        self.assertEqual(workflows.incidents([False, False, False, False]), 1)
+
+    def test_incidents_21(self):
+        self.assertEqual(workflows.incidents([]), 0)
