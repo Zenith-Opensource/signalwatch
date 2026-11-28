@@ -11,6 +11,40 @@ def status(value):
         raise ValueError('status must be 100–599 or timeout')
     return code
 
+def build_handover_report(checks, flags, timeline):
+    """Create a short report for the engineer taking over the shift."""
+
+    if not checks:
+        return "No checks recorded. Service state cannot be determined."
+
+    latest_number = len(checks)
+    latest_status, latest_latency = checks[-1]
+    latest_health = health(latest_status, latest_latency)
+
+    status_text = (
+        "timeout" if latest_status is None else str(latest_status)
+    )
+
+    open_incidents = [
+        item for item in timeline
+        if item["status"] == "OPEN"
+    ]
+
+    if open_incidents:
+        incident = open_incidents[-1]
+        return (
+            f"Incident #{incident['number']} is OPEN. "
+            f"It started at check {incident['opened_at']}. "
+            f"Latest check #{latest_number}: HTTP {status_text}, "
+            f"{latest_latency} ms, health: {latest_health}."
+        )
+
+    return (
+        f"No active incidents. "
+        f"Latest check #{latest_number}: HTTP {status_text}, "
+        f"{latest_latency} ms, health: {latest_health}."
+    )
+
 def evaluate(data):
 
     checks = parse(data['checks'], [status, int], 'Recorded checks')
@@ -23,6 +57,9 @@ def evaluate(data):
     recent = peak([ms for _, ms in checks])
 
     timeline = incident_timeline(flags)
+    handover_report = build_handover_report(
+    checks, flags, timeline
+)
 
     open_incidents = [
         incident for incident in timeline
@@ -55,6 +92,12 @@ def evaluate(data):
                 for item in timeline
             ]
         ),
+
+        (
+    'Shift handover report',
+    ['Handover summary'],
+    [(handover_report,)]
+),
 
         (
             'Check timeline',
