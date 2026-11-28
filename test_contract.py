@@ -62,6 +62,12 @@ class ContractTests(unittest.TestCase):
     def test_health_19(self):
         self.assertEqual(workflows.health(*[503, 100]), 'error')
 
+    def test_health_20(self):
+        self.assertEqual(workflows.health(*[299, 500]), 'healthy')
+
+    def test_health_21(self):
+        self.assertEqual(workflows.health(*[300, 500]), 'error')
+
     def test_peak_00(self):
         self.assertEqual(workflows.peak(*[[999, 0, -1, 2]]), 2)
 
@@ -122,6 +128,12 @@ class ContractTests(unittest.TestCase):
     def test_peak_19(self):
         self.assertEqual(workflows.peak(*[[-1, -1, -1]]), None)
 
+    def test_peak_20(self):
+        self.assertEqual(workflows.peak(*[[-1, -1, -1, 0]]), 0)
+
+    def test_peak_21(self):
+        self.assertEqual(workflows.peak(*[[999, 3, 599, 357]]), 599)
+
     def test_incidents_00(self):
         self.assertEqual(workflows.incidents(*[[True]]), 0)
 
@@ -181,3 +193,9 @@ class ContractTests(unittest.TestCase):
 
     def test_incidents_19(self):
         self.assertEqual(workflows.incidents(*[[True, False, False, False, False, True, False, False, False]]), 2)
+
+    def test_incidents_20(self):
+        self.assertEqual(workflows.incidents([False, False, False, False]), 1)
+
+    def test_incidents_21(self):
+        self.assertEqual(workflows.incidents([]), 0)
