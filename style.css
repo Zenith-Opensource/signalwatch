@@ -17,4 +17,11 @@ button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 1
 table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
 th {background:#eaf3f1}
+.badge {display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}
+.badge-healthy {background:#e2f6ed;color:#0e6245;border:1px solid #a8dfc4}
+.badge-slow {background:#fef3d6;color:#7a4f01;border:1px solid #f4d180}
+.badge-error {background:#fde8e8;color:#8e1b1b;border:1px solid #f5b4b4}
+.badge-timeout {background:#e8eef2;color:#334e58;border:1px solid #c2cfd6}
+.legend ul {list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px;font-size:14px}
+.legend .note {margin:0;font-size:13px;color:#405a62}
 @media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}

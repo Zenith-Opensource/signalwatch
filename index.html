@@ -1,5 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
 <body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
+<div class="workspace"><aside><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
+<section class="legend" aria-label="Status guide"><h2>Status &amp; incident guide</h2><ul>
+<li><span class="badge badge-healthy">healthy</span> 2xx response in 500 ms or less</li>
+<li><span class="badge badge-slow">slow</span> 2xx response over 500 ms</li>
+<li><span class="badge badge-error">error</span> non-2xx HTTP status</li>
+<li><span class="badge badge-timeout">timeout</span> missing HTTP status</li>
+</ul><p class="note">Incidents open on the 2nd consecutive failure (non-2xx or timeout) and recover on the next 2xx check.</p></section></aside>
 <article aria-label="Results">$result</article></div></main></body></html>
