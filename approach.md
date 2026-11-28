@@ -1,16 +1,9 @@
 # Approach
 
 ## Problem understood
-In your own words, describe the user problem and the behavior that needs to change.
+There were some bugs due to which 250 test cases were failing. All of the problems and the expected behavior were listed in issues.md. I just need to rewrite some functions in workflows.py so they deliver the expected output.
 
 ## Codebase map
-List the files or modules you inspected and explain how data moves through the application.
-
-## Plan
-Describe the implementation steps and why you chose them. Include important alternatives you considered.
-
-## Implementation summary
-Link each change to its GitHub issue, commit, or PR file. Explain how the pieces fit together.
-
-## Verification
-List commands run, tests added or changed, and observed results. Include screenshots or sample output where useful.
+index.html is the page template. style.css controls spacing, colours and table layout. app.py receives the
+form, reads the rows and sends back HTML. product.py connects the inputs to workflows.py, where the
+three intentional bugs live. The results are calculated in Python each time you submit the form.
