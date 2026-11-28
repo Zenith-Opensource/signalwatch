@@ -1,6 +1,6 @@
 from collections import deque
 from collections.abc import Mapping
-import math
+
 
 
 def _iter_sequence(value, name):
@@ -106,3 +106,14 @@ def health_breakdown(checks):
         "availability": availability,
         "avg_latency": avg_latency,
     }
+import math 
+def calculate_uptime(checks):
+    if not checks:
+        return None
+
+    successful_checks = sum(check is True for check in checks)
+    total_checks = len(checks)
+
+    uptime = (successful_checks / total_checks) * 100
+
+    return round(uptime, 2)
